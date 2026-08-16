@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BKC Marketplace — Visual Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink-900: #12172a;
+    --ink-800: #1c2438;
+    --ink-600: #333c52;
+    --ink-400: #5b6478;
+    --ink-100: #e6e8ef;
+    --ink-50: #f4f5f8;
+    --marigold-400: #f5a524;
+    --marigold-500: #e8940f;
+    --marigold-600: #c77b06;
+    --verified-500: #1a9e6b;
+    --paper: #fbfaf7;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-body);
+    background: var(--ink-900);
+    color: var(--ink-900);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 64px;
+  }
+
+  /* ---------- Outer chrome: title bar + screen picker ---------- */
+  .lab-header { max-width: 1200px; width: 100%; color: #fff; margin-bottom: 28px; }
+  .lab-eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--marigold-400); margin-bottom: 6px;
+  }
+  .lab-title { font-family: var(--font-display); font-size: 28px; font-weight: 600; }
+  .lab-sub { color: #9aa2b8; font-size: 14px; margin-top: 6px; max-width: 640px; line-height: 1.5; }
+
+  .tabs {
+    max-width: 1200px; width: 100%; display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 24px; border-bottom: 1px solid #2a3248; padding-bottom: 16px;
+  }
+  .tab {
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid #2a3248;
+    background: transparent; color: #c3c9d9; cursor: pointer; transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--marigold-500); color: #fff; }
+  .tab.active { background: var(--marigold-500); border-color: var(--marigold-500); color: #fff; }
+
+  /* ---------- Phone frame ---------- */
+  .stage { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; justify-content: center; max-width: 1200px; width: 100%; }
+  .phone {
+    width: 375px; height: 780px; background: var(--paper); border-radius: 36px;
+    border: 10px solid var(--ink-800); box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+    overflow: hidden; position: relative; flex-shrink: 0;
+  }
+  .notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 140px; height: 22px; background: var(--ink-800); border-radius: 0 0 14px 14px; z-index: 50;
+  }
+  .screen { width: 100%; height: 100%; overflow-y: auto; position: relative; }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  .annotations { max-width: 320px; color: #c3c9d9; font-size: 13px; line-height: 1.7; }
+  .annotations h3 { font-family: var(--font-display); color: #fff; font-size: 16px; margin-bottom: 10px; font-weight: 600; }
+  .annotations ul { padding-left: 18px; margin-top: 8px; }
+  .annotations li { margin-bottom: 6px; }
+  .annotations .tag {
+    display: inline-block; font-family: var(--font-mono); font-size: 10px;
+    background: #1e2740; color: var(--marigold-400); padding: 2px 7px; border-radius: 4px; margin-top: 14px;
+  }
+
+  /* ---------- Shared screen UI pieces ---------- */
+  .status-bar { height: 22px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px 10px; background: var(--paper); position: sticky; top: 0; z-index: 10;
+  }
+  .brand { font-family: var(--font-display); font-weight: 600; font-size: 18px; color: var(--ink-900); }
+  .brand .dot { color: var(--marigold-500); }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--ink-50); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+  .search-bar {
+    margin: 4px 20px 16px; background: var(--ink-50); border-radius: 12px;
+    padding: 12px 16px; font-size: 13px; color: var(--ink-400); display: flex; align-items: center; gap: 8px;
+  }
+
+  .location-pill { display: flex; gap: 6px; align-items: center; padding: 0 20px 10px; font-size: 12px; color: var(--ink-600); }
+  .location-pill b { color: var(--ink-900); }
+
+  .section-title {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 10px; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--ink-900);
+  }
+  .section-title span.link { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--marigold-600); }
+
+  .cat-scroll { display: flex; gap: 10px; padding: 0 20px 4px; overflow-x: auto; }
+  .cat-chip {
+    flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 64px; font-size: 11px; color: var(--ink-600); text-align: center;
+  }
+  .cat-chip .ic { width: 52px; height: 52px; border-radius: 16px; background: var(--ink-50); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 20px 20px; }
+  .card {
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; overflow: hidden;
+  }
+  .card .img { height: 110px; background: linear-gradient(135deg, #e6e8ef, #d8dbe6); display: flex; align-items: center; justify-content: center; color: #9aa2b8; font-size: 22px; }
+  .card .body { padding: 10px 12px 12px; }
+  .card .title { font-size: 12.5px; font-weight: 500; color: var(--ink-900); line-height: 1.3; margin-bottom: 4px; }
+  .card .price { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--marigold-600); }
+  .card .meta { font-size: 10.5px; color: var(--ink-400); margin-top: 4px; }
+
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500;
+    color: var(--verified-500); background: rgba(26,158,107,0.1); padding: 2px 8px; border-radius: 999px;
+  }
+  .verified-badge::before { content: "●"; font-size: 8px; }
+
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--ink-100);
+    display: flex; justify-content: space-around; padding: 10px 0 8px; z-index: 20;
+  }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--ink-400); }
+  .nav-item.active { color: var(--marigold-600); }
+  .nav-item .ic { font-size: 18px; }
+
+  .how-it-works { margin: 8px 20px 20px; background: var(--ink-900); border-radius: 14px; padding: 18px; color: #fff; }
+  .how-it-works h4 { font-family: var(--font-display); font-size: 14px; margin-bottom: 12px; }
+  .how-step { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 12px; color: #c3c9d9; line-height: 1.4; }
+  .how-step .n { font-family: var(--font-mono); color: var(--marigold-400); font-size: 11px; flex-shrink: 0; }
+
+  .trust-row { display: flex; gap: 8px; padding: 0 20px 24px; }
+  .trust-chip { flex: 1; background: #fff; border: 1px solid var(--ink-100); border-radius: 10px; padding: 10px 8px; text-align: center; font-size: 10px; color: var(--ink-600); }
+  .trust-chip .ic { font-size: 16px; display: block; margin-bottom: 4px; }
+
+  /* Product detail screen */
+  .hero-img { height: 375px; background: linear-gradient(135deg, #d8dbe6, #c3c9d9); display: flex; align-items: center; justify-content: center; color: #7b8399; font-size: 13px; position: relative; }
+  .back-btn { position: absolute; top: 16px; left: 16px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .thumb-row { display: flex; gap: 8px; padding: 10px 20px; }
+  .thumb { width: 52px; height: 52px; border-radius: 10px; background: var(--ink-100); flex-shrink: 0; }
+
+  .pd-body { padding: 4px 20px 100px; }
+  .pd-eyebrow { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-400); }
+  .pd-title { font-family: var(--font-display); font-size: 21px; font-weight: 600; margin: 4px 0 6px; }
+  .pd-price { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--marigold-600); margin-bottom: 12px; }
+  .condition-pill { display: inline-block; background: var(--ink-50); padding: 5px 12px; border-radius: 999px; font-size: 12px; color: var(--ink-800); margin-bottom: 16px; }
+  .pd-h { font-family: var(--font-display); font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .pd-p { font-size: 12.5px; color: var(--ink-600); line-height: 1.6; margin-bottom: 16px; }
+
+  .seller-card { background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+  .seller-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .seller-name { font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+  .seller-hostel { font-size: 11px; color: var(--ink-400); margin-top: 2px; }
+  .seller-stats { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--ink-600); }
+
+  .protection-card { background: rgba(245,165,36,0.1); border: 1px solid rgba(232,148,15,0.3); border-radius: 12px; padding: 14px; }
+  .protection-card .h { font-family: var(--font-display); font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .protection-card p { font-size: 11.5px; color: var(--ink-800); line-height: 1.5; }
+
+  .sticky-actions { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(251,250,247,0.97); backdrop-filter: blur(6px); border-top: 1px solid var(--ink-100); padding: 14px 20px; display: flex; gap: 10px; z-index: 30; }
+  .btn-outline { flex: 1; text-align: center; padding: 13px; border-radius: 10px; border: 1.5px solid var(--ink-900); font-size: 13px; font-weight: 500; color: var(--ink-900); }
+  .btn-primary { flex: 1; text-align: center; padding: 13px; border-radius: 10px; background: var(--marigold-500); color: #fff; font-size: 13px; font-weight: 600; }
+
+  /* Sell form screen */
+  .form-page { padding: 20px 20px 40px; }
+  .form-title { font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+  .form-sub { font-size: 12px; color: var(--ink-400); margin-top: 4px; margin-bottom: 20px; }
+  .field-label { font-size: 12.5px; font-weight: 500; color: var(--ink-900); display: block; margin-bottom: 6px; margin-top: 16px; }
+  .field-input { width: 100%; border: 1px solid var(--ink-100); border-radius: 10px; padding: 12px 14px; font-size: 13px; font-family: var(--font-body); color: var(--ink-800); background: #fff; }
+  .field-input:focus { outline: 2px solid var(--marigold-500); outline-offset: 1px; }
+  .upload-box { border: 1.5px dashed var(--ink-100); border-radius: 12px; padding: 24px; text-align: center; color: var(--ink-400); font-size: 12px; margin-top: 6px; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--ink-100); font-size: 12px; color: var(--ink-600); }
+  .chip.selected { background: var(--ink-900); border-color: var(--ink-900); color: #fff; }
+  .fee-preview { background: var(--ink-50); border-radius: 10px; padding: 12px 14px; margin-top: 18px; font-size: 12px; color: var(--ink-600); line-height: 1.6; }
+  .fee-preview b { color: var(--ink-900); }
+
+  /* Payment screen */
+  .pay-page { padding: 24px 20px 40px; text-align: center; }
+  .order-id { font-family: var(--font-mono); font-size: 11px; color: var(--ink-400); text-transform: uppercase; letter-spacing: 0.04em; }
+  .pay-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 6px 0 20px; text-align: left; }
+  .pay-card { background: #fff; border: 1px solid var(--ink-100); border-radius: 14px; padding: 24px; }
+  .pay-amount-label { font-size: 12px; color: var(--ink-400); }
+  .pay-amount { font-family: var(--font-display); font-size: 36px; font-weight: 600; margin: 4px 0 20px; }
+  .qr-box { width: 180px; height: 180px; margin: 0 auto; background: var(--ink-50); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .qr-pattern { width: 140px; height: 140px; background-image: repeating-linear-gradient(45deg, var(--ink-900) 0 4px, transparent 4px 8px), repeating-linear-gradient(-45deg, var(--ink-900) 0 4px, transparent 4px 8px); background-blend-mode: multiply; opacity: 0.85; border-radius: 4px; }
+  .upi-id { font-family: var(--font-mono); font-size: 13px; margin-top: 16px; color: var(--ink-800); }
+  .payee-name { font-size: 11px; color: var(--ink-400); }
+  .instructions { text-align: left; background: var(--ink-50); border-radius: 10px; padding: 14px; margin-top: 16px; font-size: 12px; color: var(--ink-600); }
+  .instructions b { color: var(--ink-900); display: block; margin-bottom: 6px; font-size: 12.5px; }
+  .instructions ol { padding-left: 16px; line-height: 1.7; }
+  .utr-label { text-align: left; font-size: 12.5px; font-weight: 500; margin-top: 20px; display: block; }
+
+  /* Admin dashboard screen */
+  .admin-page { padding: 20px 20px 100px; }
+  .admin-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+  .admin-sub { font-size: 11.5px; color: var(--ink-400); margin-top: 3px; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .kpi-card { background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; padding: 14px; }
+  .kpi-val { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--ink-900); }
+  .kpi-label { font-size: 10.5px; color: var(--ink-400); margin-top: 2px; }
+  .kpi-card.accent .kpi-val { color: var(--marigold-600); }
+
+  .queue-item { background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; padding: 14px; margin-top: 10px; }
+  .queue-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .queue-title { font-size: 13px; font-weight: 500; color: var(--ink-900); }
+  .queue-utr { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-600); margin-top: 2px; }
+  .queue-amt { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+  .queue-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-approve { flex: 1; background: var(--verified-500); color: #fff; text-align: center; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .btn-reject { flex: 1; border: 1px solid #d94848; color: #d94848; text-align: center; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+
+  /* Order / inspection screen */
+  .order-page { padding: 20px 20px 40px; }
+  .status-chip { display: inline-block; background: var(--marigold-400); color: #fff; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .stepper { display: flex; align-items: center; margin: 20px 0 24px; }
+  .step-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--verified-500); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-dot.pending { background: var(--ink-100); color: var(--ink-400); }
+  .step-line { flex: 1; height: 2px; background: var(--verified-500); }
+  .step-line.pending { background: var(--ink-100); }
+  .step-labels { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--ink-400); margin-top: 6px; }
+  .inspect-card { background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; padding: 16px; margin-top: 4px; }
+  .inspect-card h4 { font-family: var(--font-display); font-size: 14px; margin-bottom: 10px; }
+  .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-600); padding: 6px 0; }
+  .check-row .box { width: 16px; height: 16px; border: 1.5px solid var(--ink-100); border-radius: 4px; flex-shrink: 0; }
+  .order-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-dispute { flex: 1; text-align: center; padding: 13px; border-radius: 10px; border: 1.5px solid #d94848; color: #d94848; font-size: 13px; font-weight: 500; }
+  .btn-accept { flex: 1; text-align: center; padding: 13px; border-radius: 10px; background: var(--verified-500); color: #fff; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+  <div class="lab-header">
+    <div class="lab-eyebrow">BKC Marketplace — visual prototype</div>
+    <div class="lab-title">Click through the actual screens</div>
+    <div class="lab-sub">Every screen here maps 1:1 to a real page already built in the Next.js codebase (see the file path noted under each screen). This is static HTML — no data connects yet — just the visual layer, so you can see the flow before it's wired to Supabase.</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-screen="home">Home</button>
+    <button class="tab" data-screen="product">Listing Detail</button>
+    <button class="tab" data-screen="sell">Sell an Item</button>
+    <button class="tab" data-screen="pay">BKC QR Payment</button>
+    <button class="tab" data-screen="order">Inspection / Accept</button>
+    <button class="tab" data-screen="admin">Admin — Payments</button>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen" id="screen-container"></div>
+    </div>
+    <div class="annotations" id="annotations"></div>
+  </div>
+
+<script>
+const screens = {
+  home: {
+    file: "src/app/page.tsx  (not yet built)",
+    notes: {
+      title: "Home",
+      points: [
+        "Location pill pins the browsing scope to the student's own college + hostel — this is the trust boundary the whole spec is built around.",
+        "Categories are pulled live from the categories table via /admin/settings.",
+        "\"How BKC Works\" reinforces that this isn't a plain classifieds board — every purchase routes through verification.",
+        "Bottom nav mirrors the spec's suggested IA: Home · Search · Sell · Orders · Profile."
+      ]
+    },
+    html: `
+      <div class="status-bar"></div>
+      <div class="topbar">
+        <div class="brand">BKC<span class="dot">.</span></div>
+        <div class="icon-btn">🔔</div>
+      </div>
+      <div class="location-pill">📍 <b>GEC Palamu</b> · Hostel A + Hostel B</div>
+      <div class="search-bar">🔍 Search books, calculator, cycle…</div>
+
+      <div class="section-title">Categories</div>
+      <div class="cat-scroll">
+        <div class="cat-chip"><div class="ic">📚</div>Books</div>
+        <div class="cat-chip"><div class="ic">🖩</div>Calculators</div>
+        <div class="cat-chip"><div class="ic">🔌</div>Electronics</div>
+        <div class="cat-chip"><div class="ic">📐</div>Engineering</div>
+        <div class="cat-chip"><div class="ic">🚲</div>Cycles</div>
+        <div class="cat-chip"><div class="ic">🎒</div>Bags</div>
+      </div>
+
+      <div class="section-title">Latest Listings <span class="link">See all</span></div>
+      <div class="grid">
+        <div class="card">
+          <div class="img">📘</div>
+          <div class="body">
+            <div class="title">Engineering Mathematics Vol 1</div>
+            <div class="price">₹250</div>
+            <div class="meta">Hostel A · Good</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="img">🖩</div>
+          <div class="body">
+            <div class="title">Casio fx-991ES Calculator</div>
+            <div class="price">₹400</div>
+            <div class="meta">Hostel B · Like New</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="img">🎒</div>
+          <div class="body">
+            <div class="title">Wildcraft Backpack 35L</div>
+            <div class="price">₹350</div>
+            <div class="meta">Hostel A · Used</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="img">📐</div>
+          <div class="body">
+            <div class="title">Drafting Kit + Board</div>
+            <div class="price">₹180</div>
+            <div class="meta">Hostel B · Good</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-it-works">
+        <h4>How BKC works</h4>
+        <div class="how-step"><span class="n">01</span> Find an item from a verified student</div>
+        <div class="how-step"><span class="n">02</span> Pay securely through BKC, not the seller directly</div>
+        <div class="how-step"><span class="n">03</span> Inspect the item in person before accepting</div>
+        <div class="how-step"><span class="n">04</span> Accept, or raise a dispute under Buyer Protection</div>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-chip"><span class="ic">🟢</span>Verified Students</div>
+        <div class="trust-chip"><span class="ic">🛡️</span>Buyer Protection</div>
+        <div class="trust-chip"><span class="ic">⭐</span>Verified Reviews</div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active"><span class="ic">⌂</span>Home</div>
+        <div class="nav-item"><span class="ic">🔍</span>Search</div>
+        <div class="nav-item"><span class="ic">＋</span>Sell</div>
+        <div class="nav-item"><span class="ic">🧾</span>Orders</div>
+        <div class="nav-item"><span class="ic">👤</span>Profile</div>
+      </div>
+    `
+  },
+
+  product: {
+    file: "src/app/listing/[id]/page.tsx",
+    notes: {
+      title: "Listing Detail",
+      points: [
+        "Pulls from the listing_cards view — a Postgres view, not the raw table, so seller phone/email can never leak into this page even by accident.",
+        "Verified badge and rating come from the seller's profile, contact info is deliberately absent.",
+        "Buyer Protection block is always visible on a product page, not tucked into a policy page — it needs to be seen before the buy decision.",
+        "Sticky action bar keeps \"Buy through BKC\" reachable while scrolling long descriptions."
+      ]
+    },
+    html: `
+      <div class="hero-img">
+        <div class="back-btn">←</div>
+        Product photo
+      </div>
+      <div class="thumb-row">
+        <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+      </div>
+      <div class="pd-body">
+        <div class="pd-eyebrow">Books · Hostel A</div>
+        <div class="pd-title">Engineering Mathematics Vol 1 (B.S. Grewal)</div>
+        <div class="pd-price">₹250.00</div>
+        <div class="condition-pill">Good condition</div>
+
+        <div class="pd-h">Description</div>
+        <div class="pd-p">Used for one semester only. All pages intact, no missing sheets, minimal highlighting in chapters 3–5.</div>
+
+        <div class="pd-h">Known defects</div>
+        <div class="pd-p">Small crease on the back cover.</div>
+
+        <div class="seller-card">
+          <div class="seller-top">
+            <div>
+              <div class="seller-name">Rahul K.</div>
+              <div class="seller-hostel">Hostel A</div>
+            </div>
+            <div class="verified-badge">BKC Verified</div>
+          </div>
+          <div class="seller-stats">
+            <span>⭐ 4.8</span>
+            <span>27 successful sales</span>
+          </div>
+        </div>
+
+        <div class="protection-card">
+          <div class="h">🛡️ BKC Buyer Protection</div>
+          <p>Inspect the product before accepting the order. If the item is materially different from the listing, you can raise a dispute under the BKC Buyer Protection Policy.</p>
+        </div>
+      </div>
+      <div class="sticky-actions">
+        <div class="btn-outline">Message Seller</div>
+        <div class="btn-primary">Buy through BKC</div>
+      </div>
+    `
+  },
+
+  sell: {
+    file: "src/app/sell/page.tsx + SellForm.tsx",
+    notes: {
+      title: "Sell an Item",
+      points: [
+        "Price field is capped client-side for immediate feedback, but the real ceiling is enforced server-side in createListing() — client validation is convenience, not security.",
+        "Fee preview is an estimate only; the real commission is computed server-side from the live system_settings value at checkout, so it can't be spoofed.",
+        "Condition uses fixed chips (New / Like New / Good / Used) matching the enum in the database — no free-text condition field.",
+        "Submitting sets status = pending_approval; nothing goes live until an admin approves it."
+      ]
+    },
+    html: `
+      <div class="form-page">
+        <div class="form-title">Sell an item</div>
+        <div class="form-sub">Your listing goes live after a quick BKC review.</div>
+
+        <label class="field-label">Photos (up to 6)</label>
+        <div class="upload-box">📷  Tap to add photos</div>
+
+        <label class="field-label">Title</label>
+        <input class="field-input" placeholder="e.g. Engineering Drawing Kit" />
+
+        <label class="field-label">Category</label>
+        <input class="field-input" placeholder="Books" />
+
+        <label class="field-label">Condition</label>
+        <div class="chip-row">
+          <div class="chip">New</div>
+          <div class="chip">Like New</div>
+          <div class="chip selected">Good</div>
+          <div class="chip">Used</div>
+        </div>
+
+        <label class="field-label">Description</label>
+        <textarea class="field-input" rows="3" placeholder="What is it, how long you've used it..."></textarea>
+
+        <label class="field-label">Price (₹, max 500 in this pilot)</label>
+        <input class="field-input" placeholder="250" />
+
+        <div class="fee-preview">
+          Selling price: <b>₹250</b> · Estimated BKC fee: <b>₹12.50</b> · You receive: <b>₹237.50</b>
+        </div>
+
+        <div class="btn-primary" style="margin-top:22px;">Submit Listing</div>
+      </div>
+    `
+  },
+
+  pay: {
+    file: "src/app/orders/[id]/pay/page.tsx + PaymentForm.tsx",
+    notes: {
+      title: "BKC QR Payment",
+      points: [
+        "QR image, UPI ID, and payee name all come from system_settings — swap the real QR from /admin/settings without touching code.",
+        "Amount shown is the order's price snapshot taken at checkout, so it can't drift even if the seller edits the listing afterward.",
+        "Submitting the UTR does NOT mark payment as verified — it flips status to \"submitted\" and waits for a human admin.",
+        "This manual-verification step is intentional for Phase 1: no payment gateway integration needed yet."
+      ]
+    },
+    html: `
+      <div class="pay-page">
+        <div class="order-id">Order #a1b2c3d4</div>
+        <div class="pay-title">Pay for Engineering Mathematics Vol 1</div>
+        <div class="pay-card">
+          <div class="pay-amount-label">Amount to pay</div>
+          <div class="pay-amount">₹250.00</div>
+          <div class="qr-box"><div class="qr-pattern"></div></div>
+          <div class="upi-id">bkc@upi</div>
+          <div class="payee-name">BKC Marketplace</div>
+        </div>
+        <div class="instructions">
+          <b>Payment instructions</b>
+          <ol>
+            <li>Scan the QR above or pay to the UPI ID using any UPI app.</li>
+            <li>Copy the UTR / transaction reference from your payment app.</li>
+            <li>Enter it below and submit — BKC will verify it manually.</li>
+          </ol>
+        </div>
+        <label class="utr-label">UTR / Transaction Reference</label>
+        <input class="field-input" style="margin-top:6px;" placeholder="e.g. 402913887456" />
+        <div class="btn-primary" style="margin-top:16px;">Submit Payment</div>
+      </div>
+    `
+  },
+
+  order: {
+    file: "src/app/orders/[id]/page.tsx  (not yet built — acceptDelivery() action already exists)",
+    notes: {
+      title: "Inspection / Accept",
+      points: [
+        "Stepper reflects the exact order_status enum in the database — Paid → Inspection → Completed — no step can be skipped.",
+        "\"Raise Dispute\" is only enabled while status = inspection_pending, enforced by assertCanRaiseDispute() server-side.",
+        "Accepting calls acceptDelivery(): flips the order to completed AND creates the seller's settlement row in the same action.",
+        "Checklist items mirror the spec's inspection guidance — condition, match to photos/description, defects, accessories."
+      ]
+    },
+    html: `
+      <div class="order-page">
+        <div class="status-chip">Inspection Pending</div>
+        <div class="pd-title" style="font-size:18px;">Engineering Mathematics Vol 1</div>
+        <div class="pd-price" style="font-size:22px;">₹250.00</div>
+
+        <div class="stepper">
+          <div class="step-dot">✓</div>
+          <div class="step-line"></div>
+          <div class="step-dot">✓</div>
+          <div class="step-line pending"></div>
+          <div class="step-dot pending">3</div>
+        </div>
+        <div class="step-labels">
+          <span>Paid</span><span>Inspecting</span><span>Completed</span>
+        </div>
+
+        <div class="inspect-card">
+          <h4>Inspect the item</h4>
+          <div class="check-row"><div class="box"></div>Actual condition matches listing</div>
+          <div class="check-row"><div class="box"></div>Matches photos and description</div>
+          <div class="check-row"><div class="box"></div>All accessories included</div>
+          <div class="check-row"><div class="box"></div>No undisclosed defects</div>
+        </div>
+
+        <div class="order-actions">
+          <div class="btn-dispute">Raise Dispute</div>
+          <div class="btn-accept">Accept Item</div>
+        </div>
+      </div>
+    `
+  },
+
+  admin: {
+    file: "src/app/admin/payments/page.tsx + VerifyPaymentButtons.tsx",
+    notes: {
+      title: "Admin — Payments Queue",
+      points: [
+        "This is the single most important screen in Phase 1 — every rupee that moves through BKC passes a human check here.",
+        "Approve calls verifyPayment(orderId, true), which is gated by requireAdmin() — a non-admin session gets a hard error, not just a hidden button.",
+        "UTR is shown in mono type deliberately, so it's easy to visually diff against a bank statement.",
+        "Approving flips order status straight to inspection_pending — the buyer is notified automatically."
+      ]
+    },
+    html: `
+      <div class="admin-page">
+        <div class="admin-title">Pending Payments</div>
+        <div class="admin-sub">Cross-check each UTR against your bank/UPI statement before approving.</div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-val">3</div><div class="kpi-label">Awaiting review</div></div>
+          <div class="kpi-card accent"><div class="kpi-val">₹1,420</div><div class="kpi-label">BKC revenue (month)</div></div>
+        </div>
+
+        <div class="queue-item">
+          <div class="queue-top">
+            <div>
+              <div class="queue-title">Engineering Mathematics Vol 1</div>
+              <div class="queue-utr">UTR: 402913887456</div>
+            </div>
+            <div class="queue-amt">₹250.00</div>
+          </div>
+          <div class="queue-actions">
+            <div class="btn-approve">Approve</div>
+            <div class="btn-reject">Reject</div>
+          </div>
+        </div>
+
+        <div class="queue-item">
+          <div class="queue-top">
+            <div>
+              <div class="queue-title">Casio fx-991ES Calculator</div>
+              <div class="queue-utr">UTR: 991827364012</div>
+            </div>
+            <div class="queue-amt">₹400.00</div>
+          </div>
+          <div class="queue-actions">
+            <div class="btn-approve">Approve</div>
+            <div class="btn-reject">Reject</div>
+          </div>
+        </div>
+
+        <div class="queue-item">
+          <div class="queue-top">
+            <div>
+              <div class="queue-title">Wildcraft Backpack 35L</div>
+              <div class="queue-utr">UTR: 773451092837</div>
+            </div>
+            <div class="queue-amt">₹350.00</div>
+          </div>
+          <div class="queue-actions">
+            <div class="btn-approve">Approve</div>
+            <div class="btn-reject">Reject</div>
+          </div>
+        </div>
+      </div>
+    `
+  }
+};
+
+function renderScreen(key) {
+  const s = screens[key];
+  document.getElementById('screen-container').innerHTML = s.html;
+  const notesHtml = `
+    <h3>${s.notes.title}</h3>
+    <ul>${s.notes.points.map(p => `<li>${p}</li>`).join('')}</ul>
+    <div class="tag">${s.file}</div>
+  `;
+  document.getElementById('annotations').innerHTML = notesHtml;
+}
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderScreen(btn.dataset.screen);
+});
+
+renderScreen('home');
+</script>
+</body>
+</html>
